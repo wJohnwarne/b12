@@ -1,0 +1,29 @@
+# B12 application — submit technical exercise
+# Trigger: Actions → B12 application submit → Run workflow
+# After run: copy the "Submission receipt" from the log into the application form.
+
+name: B12 application submit
+
+on:
+  workflow_dispatch:
+
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Submit application
+        env:
+          # Script reads name, email, resume_link from temp-b12-application/application-data.json
+          # Repo and run URL are set automatically by GitHub Actions
+          GITHUB_SERVER_URL: ${{ github.server_url }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+        run: python temp-b12-application/submit_application.py
